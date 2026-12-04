@@ -1,14 +1,16 @@
 package videosys_starter
 
 import (
+	"log/slog"
+	"os"
+	"time"
+
 	"github.com/go-resty/resty/v2"
 	goframeworkcron "github.com/kordar/goframework-cron"
-	"github.com/kordar/goframework-gorm-mysql"
+	goframework_gorm_mysql "github.com/kordar/goframework-gorm-mysql"
 	goframeworkresty "github.com/kordar/goframework-resty"
-	logger "github.com/kordar/gologger"
 	"github.com/kordar/goresty"
 	"github.com/spf13/cast"
-	"time"
 )
 
 type StreamNodeInfoModule struct {
@@ -29,7 +31,7 @@ func (m StreamNodeInfoModule) Load(value interface{}) {
 	cfg := cast.ToStringMapString(value)
 
 	if cfg["id"] == "" {
-		logger.Warnf("[%s] please configure the attribute id.", m.Name())
+		slog.Warn("please configure the attribute id", "module", m.Name())
 		return
 	}
 
@@ -58,12 +60,12 @@ func (m StreamNodeInfoModule) Load(value interface{}) {
 	if cfg["type"] == "polling_db" {
 		_ = goframeworkcron.AddGocronInstance(id, nil, nil)
 		if cfg["db"] == "" {
-			logger.Errorf("[%s] the database instance must.", m.Name())
+			slog.Error("database instance is required", "module", m.Name())
 			return
 		}
 		exist := goframework_gorm_mysql.HasMysqlInstance(cfg["db"])
 		if !exist {
-			logger.Errorf("[%s] the database '%s' instance must.", m.Name(), cfg["db"])
+			slog.Error("database instance must exist", "module", m.Name(), "db", cfg["db"])
 			return
 		}
 		db := goframework_gorm_mysql.GetMysqlDB(cfg["db"])
@@ -89,11 +91,13 @@ func (m StreamNodeInfoModule) Close() {
 
 func getFeign(name string, options *WorkerOption) *goresty.Feign {
 	if options.NodeId == "" {
-		logger.Fatalf("[%s] you must configure the parameter \"node_id\"", name)
+		slog.Error("node_id is required", "module", name)
+		os.Exit(1)
 	}
 
 	if options.FeignHost == "" {
-		logger.Fatalf("[%s] you must configure the parameter \"feign_host\"", name)
+		slog.Error("feign_host is required", "module", name)
+		os.Exit(1)
 	}
 
 	if options.Feign != "" && goframeworkresty.HasFeignInstance(options.Feign) {
@@ -127,7 +131,7 @@ func getFeign(name string, options *WorkerOption) *goresty.Feign {
 	})
 
 	feign.OnError(func(request *resty.Request, err error) {
-		logger.Errorf("[%s] request err = %+v", name, err)
+		slog.Error("videosys feign request failed", "module", name, "err", err)
 	})
 
 	return feign

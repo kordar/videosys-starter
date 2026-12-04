@@ -1,10 +1,11 @@
 package videosys_starter
 
 import (
-	goframeworkvideosys "github.com/kordar/goframework-videosys"
-	logger "github.com/kordar/gologger"
-	"github.com/kordar/goresty"
+	"log/slog"
 	"time"
+
+	goframeworkvideosys "github.com/kordar/goframework-videosys"
+	"github.com/kordar/goresty"
 )
 
 type APIPollingWorker struct {
@@ -27,11 +28,11 @@ func (A APIPollingWorker) Heartbeat(options *WorkerOption) {
 		fetchMethod := FetchMethod{}
 		_, err := feign.Request().SetBody(body).SetResult(&fetchMethod).Get(options.HeartbeatUrl)
 		if err != nil {
-			logger.Warnf("[Videosys-APIPollingWorker] request %s err: %v", options.HeartbeatUrl, err)
+			slog.Warn("videosys heartbeat request failed", "url", options.HeartbeatUrl, "err", err)
 			return
 		}
 
-		logger.Infof("[Videosys-APIPollingWorker] response data is %+v", fetchMethod)
+		slog.Info("videosys heartbeat response", "response", fetchMethod)
 
 		if fetchMethod.Name == "stop-job" {
 			goframeworkvideosys.Stop(fetchMethod.JobId)
@@ -49,7 +50,7 @@ func (A APIPollingWorker) JobInfo(options *WorkerOption) {
 	for _, feign := range A.feigns {
 		_, err := feign.Request().SetBody(list).Post(options.JobInfoUrl)
 		if err != nil {
-			logger.Warnf("[Videosys-APIPollingWorker] request %s err: %v", options.JobInfoUrl, err)
+			slog.Warn("videosys job info request failed", "url", options.JobInfoUrl, "err", err)
 			return
 		}
 	}

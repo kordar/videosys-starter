@@ -1,11 +1,13 @@
 package videosys_starter
 
 import (
+	"log/slog"
+	"os"
+	"strings"
+
 	goframeworkvideosys "github.com/kordar/goframework-videosys"
-	logger "github.com/kordar/gologger"
 	videocollection "github.com/kordar/video-collection"
 	"github.com/spf13/cast"
-	"strings"
 )
 
 type Load func(moduleName string, itemId string, configuration videocollection.Configuration, retry videocollection.Retry, item map[string]string)
@@ -25,13 +27,13 @@ func (m StreamModule) Name() string {
 
 func (m StreamModule) _load(id string, cfg map[string]string) {
 	if id == "" {
-		logger.Fatalf("[%s] the attribute id cannot be empty.", m.Name())
-		return
+		slog.Error("the attribute id cannot be empty", "module", m.Name())
+		os.Exit(1)
 	}
 
 	if m.load == nil {
-		logger.Fatalf("[%s] the load function required.", m.Name())
-		return
+		slog.Error("the load function is required", "module", m.Name())
+		os.Exit(1)
 	}
 
 	configuration := videocollection.Configuration{
@@ -58,18 +60,17 @@ func (m StreamModule) _load(id string, cfg map[string]string) {
 	}
 
 	retry := retryHandle(cfg)
-	// TODO please insert instance of videocollection.Collection into goframeworkvideosys
 	m.load(m.name, id, configuration, retry, cfg)
 
 	go func() {
 		if err := goframeworkvideosys.Start(id); err == nil {
-			logger.Infof("[%s] start stream '%s' successfully", m.Name(), id)
+			slog.Info("start stream successfully", "module", m.Name(), "id", id)
 		} else {
-			logger.Warnf("[%s] start stream '%s' failed", m.Name(), id)
+			slog.Warn("start stream failed", "module", m.Name(), "id", id, "err", err)
 		}
 	}()
 
-	logger.Infof("[%s] loading module '%s' finished", m.Name(), id)
+	slog.Info("loading module finished", "module", m.Name(), "id", id)
 }
 
 func (m StreamModule) Load(value interface{}) {

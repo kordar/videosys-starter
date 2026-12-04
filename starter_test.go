@@ -1,13 +1,14 @@
 package videosys_starter_test
 
 import (
+	"log/slog"
+	"testing"
+	"time"
+
 	goframeworkvideosys "github.com/kordar/goframework-videosys"
-	logger "github.com/kordar/gologger"
 	videocollection "github.com/kordar/video-collection"
 	videosysstarter "github.com/kordar/videosys-starter"
 	"github.com/xfrr/goffmpeg/transcoder"
-	"testing"
-	"time"
 )
 
 var cfg = map[string]interface{}{
@@ -24,7 +25,7 @@ func TestNewStreamModule(t *testing.T) {
 			Running: func(value transcoder.Progress, cfg *videocollection.Configuration, collect *videocollection.FFmpegCollection) {
 			},
 			ExecPipe: func(buff []byte, cfg *videocollection.Configuration) {
-				logger.Infof("==========>>>%v", len(buff))
+				slog.Info("ffmpeg pipe buffer received", "size", len(buff))
 			},
 		}
 		_ = goframeworkvideosys.AddStreamInstance(itemId, collection, &configuration, retry)
@@ -38,7 +39,7 @@ func TestNewStreamModule(t *testing.T) {
 		time.Sleep(10 * time.Second)
 		goframeworkvideosys.Stop("xxx")
 		list := goframeworkvideosys.ConfigList()
-		logger.Infof("----------%+v", list)
+		slog.Info("videosys config list", "list", list)
 	}()
 
 	time.Sleep(100 * time.Second)
