@@ -1,6 +1,6 @@
 module github.com/kordar/videosys-starter
 
-go 1.21
+go 1.22
 
 require (
 	github.com/go-resty/resty/v2 v2.16.2
@@ -8,9 +8,9 @@ require (
 	github.com/kordar/goframework-cron v1.1.3
 	github.com/kordar/goframework-gorm-mysql v1.0.10
 	github.com/kordar/goframework-resty v0.0.1
-	github.com/kordar/goframework-videosys v0.0.1
+	github.com/kordar/goframework-videosys v1.0.0
 	github.com/kordar/goresty v0.0.2
-	github.com/kordar/video-collection v0.2.1
+	github.com/kordar/video-collection v1.0.0
 	github.com/spf13/cast v1.7.0
 	github.com/xfrr/goffmpeg v1.0.0
 	gorm.io/gorm v1.25.12

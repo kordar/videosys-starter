@@ -1,1 +1,6 @@
-/go.sum
+.idea/
+.vscode/
+*.exe
+*.test
+*.out
+**/logs
